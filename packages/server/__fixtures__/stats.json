@@ -1,7 +1,7 @@
 {
   "errors": [],
   "warnings": [],
-  "hash": "6cacb38ddc45b9bbd140",
+  "hash": "993926e214fb7781ad85",
   "publicPath": "/dist/node/",
   "outputPath": "../../examples/server-side-rendering/public/dist/node",
   "assetsByChunkName": {

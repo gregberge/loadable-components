@@ -79,6 +79,7 @@ function assetToScriptElement(asset, extraProps) {
       async
       data-chunk={asset.chunk}
       src={asset.url}
+      integrity={asset.integrity || undefined}
       {...handleExtraProps(asset, extraProps)}
     />
   )
@@ -128,6 +129,7 @@ function assetToStyleElement(asset, extraProps) {
       data-chunk={asset.chunk}
       rel="stylesheet"
       href={asset.url}
+      integrity={asset.integrity || undefined}
       {...handleExtraProps(asset, extraProps)}
     />
   )
@@ -175,6 +177,7 @@ function assetToLinkElement(asset, extraProps) {
     rel: asset.linkType,
     as: asset.scriptType,
     href: asset.url,
+    integrity: asset.integrity || undefined,
     ...handleExtraProps(asset, extraProps),
   }
   return <link {...props} />
