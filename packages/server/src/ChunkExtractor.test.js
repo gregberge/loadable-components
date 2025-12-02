@@ -413,6 +413,61 @@ describe('ChunkExtrator', () => {
         ]
       `)
     })
+
+    it('should add integrity if available in stats', () => {
+      const testExtractor = new ChunkExtractor({
+        stats: {
+          ...stats,
+          namedChunkGroups: {
+            ...stats.namedChunkGroups,
+            main: {
+              ...stats.namedChunkGroups.main,
+              assets: stats.namedChunkGroups.main.assets.map(name => ({
+                name,
+                // pseudo hash - reversed name
+                integrity: name
+                  .split('')
+                  .reverse()
+                  .join(''),
+              })),
+            },
+          },
+        },
+        outputPath: targetPath,
+      })
+      expect(testExtractor.getScriptElements({ crossorigin: 'anonymous' }))
+        .toMatchInlineSnapshot(`
+        Array [
+          <script
+            crossorigin="anonymous"
+            dangerouslySetInnerHTML={
+              Object {
+                "__html": "[]",
+              }
+            }
+            id="__LOADABLE_REQUIRED_CHUNKS__"
+            type="application/json"
+          />,
+          <script
+            crossorigin="anonymous"
+            dangerouslySetInnerHTML={
+              Object {
+                "__html": "{\\"namedChunks\\":[]}",
+              }
+            }
+            id="__LOADABLE_REQUIRED_CHUNKS___ext"
+            type="application/json"
+          />,
+          <script
+            async={true}
+            crossorigin="anonymous"
+            data-chunk="main"
+            integrity="sj.niam"
+            src="/dist/node/main.js"
+          />,
+        ]
+      `)
+    })
   })
 
   describe('#getStyleTags', () => {
@@ -616,6 +671,41 @@ describe('ChunkExtrator', () => {
                   />,
                 ]
             `)
+    })
+
+    it('should add integrity if available in stats', () => {
+      const testExtractor = new ChunkExtractor({
+        stats: {
+          ...stats,
+          namedChunkGroups: {
+            ...stats.namedChunkGroups,
+            main: {
+              ...stats.namedChunkGroups.main,
+              assets: stats.namedChunkGroups.main.assets.map(name => ({
+                name,
+                // pseudo hash - reversed name
+                integrity: name
+                  .split('')
+                  .reverse()
+                  .join(''),
+              })),
+            },
+          },
+        },
+        outputPath: targetPath,
+      })
+      expect(testExtractor.getStyleElements({ crossorigin: 'anonymous' }))
+        .toMatchInlineSnapshot(`
+        Array [
+          <link
+            crossorigin="anonymous"
+            data-chunk="main"
+            href="/dist/node/main.css"
+            integrity="ssc.niam"
+            rel="stylesheet"
+          />,
+        ]
+      `)
     })
   })
 
@@ -916,6 +1006,64 @@ describe('ChunkExtrator', () => {
             data-parent-chunk="main"
             href="/dist/node/letters-D.js"
             nonce="testnonce"
+            rel="prefetch"
+          />,
+        ]
+      `)
+    })
+
+    it('should add integrity if available in stats', () => {
+      const testExtractor = new ChunkExtractor({
+        stats: {
+          ...stats,
+          namedChunkGroups: {
+            ...stats.namedChunkGroups,
+            main: {
+              ...stats.namedChunkGroups.main,
+              assets: stats.namedChunkGroups.main.assets.map(name => ({
+                name,
+                // pseudo hash - reversed name
+                integrity: name
+                  .split('')
+                  .reverse()
+                  .join(''),
+              })),
+            },
+          },
+        },
+        outputPath: targetPath,
+      })
+      expect(testExtractor.getLinkElements({ crossorigin: 'anonymous' }))
+        .toMatchInlineSnapshot(`
+        Array [
+          <link
+            as="style"
+            crossorigin="anonymous"
+            data-chunk="main"
+            href="/dist/node/main.css"
+            integrity="ssc.niam"
+            rel="preload"
+          />,
+          <link
+            as="script"
+            crossorigin="anonymous"
+            data-chunk="main"
+            href="/dist/node/main.js"
+            integrity="sj.niam"
+            rel="preload"
+          />,
+          <link
+            as="script"
+            crossorigin="anonymous"
+            data-parent-chunk="main"
+            href="/dist/node/letters-C.js"
+            rel="preload"
+          />,
+          <link
+            as="script"
+            crossorigin="anonymous"
+            data-parent-chunk="main"
+            href="/dist/node/letters-D.js"
             rel="prefetch"
           />,
         ]
