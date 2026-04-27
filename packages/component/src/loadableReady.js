@@ -56,7 +56,9 @@ export default function loadableReady(
     function checkReadyState() {
       if (
         requiredChunks.every(chunk =>
-          loadedChunks.some(([chunks]) => chunks.indexOf(chunk) > -1),
+          loadedChunks.some(([chunks]) =>
+            chunks.some(c => String(c) === String(chunk)),
+          ),
         )
       ) {
         if (!resolved) {

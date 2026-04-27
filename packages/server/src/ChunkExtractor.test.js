@@ -929,4 +929,27 @@ describe('ChunkExtrator', () => {
       expect(x.hello).toBe('hello')
     })
   })
+
+  describe('numeric chunk ids', () => {
+    const numericIdStats = {
+      ...stats,
+      chunks: [{ id: 0, files: ['main.css', 'main.js'] }],
+    }
+
+    it('#getChunkInfo should find chunks with numeric ids', () => {
+      const ext = new ChunkExtractor({
+        stats: numericIdStats,
+        outputPath: targetPath,
+      })
+      expect(ext.getChunkInfo(0).id).toBe(0)
+    })
+
+    it('#getChunkInfo should find numeric chunk when given string id', () => {
+      const ext = new ChunkExtractor({
+        stats: numericIdStats,
+        outputPath: targetPath,
+      })
+      expect(ext.getChunkInfo('0').id).toBe(0)
+    })
+  })
 })
