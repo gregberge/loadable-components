@@ -225,7 +225,9 @@ class ChunkExtractor {
   }
 
   getChunkInfo(chunkId) {
-    const chunkInfo = this.stats.chunks.find(chunk => chunk.id === chunkId)
+    const chunkInfo = this.stats.chunks.find(
+      chunk => String(chunk.id) === String(chunkId),
+    )
     invariant(chunkInfo, `cannot find chunk (chunkId: ${chunkId}) in stats`)
     return chunkInfo
   }
@@ -300,15 +302,17 @@ class ChunkExtractor {
       const chunkGroup = this.getChunkGroup(chunk)
 
       // ignore chunk that only contains css files.
-      return chunkGroup.chunks.filter(chunkId => {
-        const chunkInfo = this.getChunkInfo(chunkId)
+      return chunkGroup.chunks
+        .map(chunkId => String(chunkId))
+        .filter(chunkId => {
+          const chunkInfo = this.getChunkInfo(chunkId)
 
-        if (!chunkInfo) {
-          return false
-        }
+          if (!chunkInfo) {
+            return false
+          }
 
-        return checkIfChunkIncludesJs(chunkInfo)
-      })
+          return checkIfChunkIncludesJs(chunkInfo)
+        })
     }
 
     if (Array.isArray(chunks)) {
