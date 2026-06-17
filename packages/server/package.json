@@ -12,7 +12,7 @@
       "default": "./dist/cjs/loadable-server.cjs.js"
     }
   },
-  "repository": "git@github.com:gregberge/loadable-components.git",
+  "repository": "git+https://github.com/gregberge/loadable-components.git",
   "author": "Greg Bergé <berge.greg@gmail.com>",
   "publishConfig": {
     "access": "public"
