@@ -18,6 +18,8 @@ Create a loadable component.
 | `options.fallback`         | Fallback displayed during the loading.                               |
 | `options.ssr`              | If `false`, it will not be processed server-side. Default to `true`. |
 | `options.cacheKey`         | Cache key function (see [dynamic import](/docs/dynamic-import/))     |
+| `options.onError`          | Called with `(error, props)` when the load fails.                    |
+| `options.onLoad`           | Called with `(result, props)` when the load succeeds.                |
 
 ```js
 import loadable from '@loadable/component'
@@ -59,6 +61,40 @@ const LoadableFruit = loadable(() => import('./components'), {
 **Note:** The default `resolveComponent` breaks Typescript type inference due to CommonJS compatibility.
 To avoid this, you can specify `resolveComponent` as `(imported) => imported.default`.
 This requires that the imported components have ES6/Harmony exports.
+
+### `options.onError`
+
+Called with `(error, props)` when the dynamic import fails. It is a notification
+hook: the error is still thrown so an [Error Boundary](/docs/error-boundaries/) can
+catch it. Use it to report the failure, or to recover (e.g. reload the page). See
+[Error Boundaries](/docs/error-boundaries/) for a full example.
+
+```js
+const OtherComponent = loadable(() => import('./OtherComponent'), {
+  onError: (error, props) => {
+    reportError(error)
+  },
+})
+```
+
+A default handler can be set for every loadable component with
+[`setConfig`](#setconfig). A per-component `onError` takes precedence over the
+global one.
+
+### `options.onLoad`
+
+Called with `(result, props)` once the dynamic import has resolved successfully.
+
+```js
+const OtherComponent = loadable(() => import('./OtherComponent'), {
+  onLoad: (result, props) => {
+    console.log('OtherComponent is loaded!')
+  },
+})
+```
+
+Like `onError`, a global default can be set with [`setConfig`](#setconfig), and a
+per-component `onLoad` takes precedence over it.
 
 ## lazy
 
@@ -133,6 +169,8 @@ Create a loadable library.
 | `options.fallback`         | Fallback displayed during the loading.                               |
 | `options.ssr`              | If `false`, it will not be processed server-side. Default to `true`. |
 | `options.cacheKey`         | Cache key function (see [dynamic import](/docs/dynamic-import))      |
+| `options.onError`          | Called with `(error, props)` when the load fails.                    |
+| `options.onLoad`           | Called with `(result, props)` when the load succeeds.                |
 
 ```js
 import loadable from '@loadable/component'
@@ -164,6 +202,27 @@ A component created using `loadable.lib` or `lazy.lib`.
 | `ref`      | Accepts a ref, populated when the library is loaded. |
 | `fallback` | Fallback displayed during the loading.               |
 | `...`      | Props are forwarded as first argument of `loadFn`    |
+
+## setConfig
+
+Set global defaults applied to every loadable and lazy component. Currently
+supports the `onError` and `onLoad` lifecycle hooks. A per-component option of the
+same name takes precedence over the global one.
+
+| Arguments        | Description                                            |
+| ---------------- | ------------------------------------------------------ |
+| `config`         | Config object.                                         |
+| `config.onError` | Default `onError` handler, `(error, props)`.           |
+| `config.onLoad`  | Default `onLoad` handler, `(result, props)`.           |
+
+```js
+import loadable from '@loadable/component'
+// or: import { setConfig } from '@loadable/component'
+
+loadable.setConfig({
+  onError: (error, props) => reportError(error),
+})
+```
 
 ## loadableReady
 
