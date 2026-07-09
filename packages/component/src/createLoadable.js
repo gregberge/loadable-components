@@ -4,6 +4,7 @@ import hoistNonReactStatics from 'hoist-non-react-statics'
 import { invariant } from './util'
 import Context from './Context'
 import { LOADABLE_SHARED } from './shared'
+import { resolveOnError, resolveOnLoad } from './hooks'
 
 const STATUS_PENDING = 'PENDING'
 const STATUS_RESOLVED = 'RESOLVED'
@@ -235,10 +236,26 @@ function createLoadable({
         cache[this.getCacheKey()] = value
       }
 
-      triggerOnLoad() {
+      triggerOnLoad(promise) {
+        // Fire load hooks once per resolved promise: the suspense render path can
+        // attach several `then` handlers to the same cached promise.
+        if (this.loadedPromise === promise) return
+        this.loadedPromise = promise
+
+        const { result } = this.state
+
+        // Internal plumbing (e.g. `forwardedRef` for the library variant).
         if (onLoad) {
           setTimeout(() => {
-            onLoad(this.state.result, this.props)
+            onLoad(result, this.props)
+          })
+        }
+
+        // Public success hook, symmetric to `onError`.
+        const userOnLoad = resolveOnLoad(options)
+        if (userOnLoad) {
+          setTimeout(() => {
+            userOnLoad(result, this.props)
           })
         }
       }
@@ -285,12 +302,35 @@ function createLoadable({
                 result,
                 loading: false,
               },
-              () => this.triggerOnLoad(),
+              () => this.triggerOnLoad(promise),
             )
           })
-          .catch(error => this.safeSetState({ error, loading: false }))
+          .catch(error => this.handleLoadError(error, promise))
 
         return promise
+      }
+
+      /**
+       * Handles an async load failure.
+       *
+       * Notifies the `onError` hook (per-instance option, else the global one set
+       * via `setConfig`), then stores the error so it is rethrown in `render` for
+       * an Error Boundary to catch. Recovery (retry, reload, reporting) is left to
+       * the consumer's handler.
+       */
+      handleLoadError(error, promise) {
+        // Notify once per rejected promise: the suspense render path can attach
+        // several `catch` handlers to the same cached promise.
+        if (this.erroredPromise !== promise) {
+          this.erroredPromise = promise
+
+          const onError = resolveOnError(options)
+          if (onError) {
+            onError(error, this.props)
+          }
+        }
+
+        this.safeSetState({ error, loading: false })
       }
 
       /**

@@ -4,7 +4,7 @@ import 'regenerator-runtime/runtime'
 import '@testing-library/jest-dom/extend-expect'
 import React from 'react'
 import { render, cleanup, wait } from '@testing-library/react'
-import loadable, { lazy } from './index'
+import loadable, { lazy, setConfig } from './index'
 
 afterEach(cleanup)
 
@@ -69,7 +69,7 @@ describe('#loadable', () => {
   })
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    jest.restoreAllMocks()
   })
 
   it('renders nothing without a fallback', () => {
@@ -402,5 +402,151 @@ describe('#lazy.lib', () => {
     )
     expect(container).toHaveTextContent('progress')
     await wait(() => expect(container).toHaveTextContent('error'))
+  })
+})
+
+describe('#onError', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    setConfig({ onError: null, onLoad: null })
+    jest.restoreAllMocks()
+  })
+
+  it('is called with the error and the props', async () => {
+    const load = jest.fn().mockRejectedValue(new Error('boom'))
+    let received
+    const Component = loadable(load, {
+      onError: (error, props) => {
+        received = { error, props }
+      },
+    })
+
+    render(
+      <Catch>
+        <Component name="Bond" />
+      </Catch>,
+    )
+
+    await wait(() => expect(received).toBeDefined())
+    expect(received.error).toEqual(new Error('boom'))
+    expect(received.props).toMatchObject({ name: 'Bond' })
+  })
+
+  it('still rethrows to the Error Boundary after notifying onError', async () => {
+    const onError = jest.fn()
+    const load = jest.fn().mockRejectedValue(new Error('boom'))
+    const Component = loadable(load, { onError })
+
+    const { container } = render(
+      <Catch>
+        <Component />
+      </Catch>,
+    )
+
+    await wait(() => expect(container).toHaveTextContent('error'))
+    expect(onError).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses the global onError set via setConfig', async () => {
+    const globalOnError = jest.fn()
+    setConfig({ onError: globalOnError })
+
+    const load = jest.fn().mockRejectedValue(new Error('boom'))
+    const Component = loadable(load)
+
+    render(
+      <Catch>
+        <Component />
+      </Catch>,
+    )
+
+    await wait(() => expect(globalOnError).toHaveBeenCalledTimes(1))
+  })
+
+  it('per-instance onError overrides the global one', async () => {
+    const globalOnError = jest.fn()
+    setConfig({ onError: globalOnError })
+    const instanceOnError = jest.fn()
+
+    const load = jest.fn().mockRejectedValue(new Error('boom'))
+    const Component = loadable(load, { onError: instanceOnError })
+
+    render(
+      <Catch>
+        <Component />
+      </Catch>,
+    )
+
+    await wait(() => expect(instanceOnError).toHaveBeenCalledTimes(1))
+    expect(globalOnError).not.toHaveBeenCalled()
+  })
+
+  it('fires once in suspense mode', async () => {
+    const onError = jest.fn()
+    const load = jest.fn().mockRejectedValue(new Error('boom'))
+    const Component = lazy(load, { onError })
+
+    render(
+      <Catch>
+        <React.Suspense fallback="progress">
+          <Component />
+        </React.Suspense>
+      </Catch>,
+    )
+
+    await wait(() => expect(onError).toHaveBeenCalledTimes(1))
+  })
+})
+
+describe('#onLoad', () => {
+  afterEach(() => {
+    setConfig({ onError: null, onLoad: null })
+    jest.restoreAllMocks()
+  })
+
+  it('is called with the result and the props on success', async () => {
+    const onLoad = jest.fn()
+    const load = resolvedToDefault(() => 'loaded')
+    const Component = loadable(load, { onLoad })
+
+    const { container } = render(<Component name="Bond" />)
+
+    await wait(() => expect(container).toHaveTextContent('loaded'))
+    await wait(() => expect(onLoad).toHaveBeenCalledTimes(1))
+    const [result, props] = onLoad.mock.calls[0]
+    expect(typeof result).toBe('function')
+    expect(props).toMatchObject({ name: 'Bond' })
+  })
+
+  it('uses the global onLoad set via setConfig', async () => {
+    const globalOnLoad = jest.fn()
+    setConfig({ onLoad: globalOnLoad })
+
+    const Component = loadable(resolvedToDefault(() => 'loaded'))
+    const { container } = render(<Component />)
+
+    await wait(() => expect(container).toHaveTextContent('loaded'))
+    await wait(() => expect(globalOnLoad).toHaveBeenCalledTimes(1))
+  })
+
+  it('per-instance onLoad overrides the global one', async () => {
+    const globalOnLoad = jest.fn()
+    setConfig({ onLoad: globalOnLoad })
+    const instanceOnLoad = jest.fn()
+
+    const Component = loadable(
+      resolvedToDefault(() => 'loaded'),
+      {
+        onLoad: instanceOnLoad,
+      },
+    )
+    const { container } = render(<Component />)
+
+    await wait(() => expect(container).toHaveTextContent('loaded'))
+    await wait(() => expect(instanceOnLoad).toHaveBeenCalledTimes(1))
+    expect(globalOnLoad).not.toHaveBeenCalled()
   })
 })

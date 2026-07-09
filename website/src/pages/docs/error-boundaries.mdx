@@ -24,3 +24,56 @@ const MyComponent = () => (
   </div>
 )
 ```
+
+## Reacting to load errors with `onError`
+
+The `onError` option is called with `(error, props)` whenever a dynamic import
+fails. It is a notification hook — the error is still thrown afterwards, so your
+Error Boundary keeps working as the last line of defense. Use `onError` to report
+the failure or to attempt recovery.
+
+```js
+const OtherComponent = loadable(() => import('./OtherComponent'), {
+  onError: (error, props) => {
+    reportError(error)
+  },
+})
+```
+
+Set a default handler for every component with
+[`loadable.setConfig`](/docs/api-loadable-component/#setconfig). A per-component
+`onError` takes precedence over the global one.
+
+## Recovering from stale chunks after a deploy
+
+After a deploy, a page that is already open may reference JavaScript chunks whose
+hashed filenames no longer exist, so the next dynamic `import()` fails. A full page
+reload fetches fresh HTML pointing at the new chunks and recovers.
+
+`onError`/`onLoad` give you the hooks; recovery is up to you. The key is to guard
+against reload loops (a chunk that keeps failing must not reload the page forever).
+`sessionStorage` survives a reload, so it is a good place for the guard:
+
+```js
+import loadable from '@loadable/component'
+
+const RELOADED = 'loadable:reloaded'
+
+loadable.setConfig({
+  // A healthy load means we're on a fresh version — reset the guard.
+  onLoad: () => {
+    sessionStorage.removeItem(RELOADED)
+  },
+  onError: () => {
+    // Already reloaded once and it is still failing — stop and let the
+    // Error Boundary show a real error instead of looping.
+    if (sessionStorage.getItem(RELOADED)) return
+
+    sessionStorage.setItem(RELOADED, '1')
+    window.location.reload()
+  },
+})
+```
+
+> Make sure your HTML is served with `Cache-Control: no-cache` so the reload
+> actually fetches the new chunk hashes.
