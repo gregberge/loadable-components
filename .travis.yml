@@ -1,7 +1,7 @@
 language: node_js
 
 node_js:
-  - 12
+  - 22
 
 notifications:
   email: false
@@ -23,7 +23,7 @@ branches:
 script:
   - yarn ci
   - yarn --cwd examples/typescript && yarn --cwd examples/typescript build
-  - yarn --cwd examples/webpack/webpack4 && yarn --cwd examples/webpack/webpack4 build
+  - yarn --cwd examples/webpack/webpack4 && NODE_OPTIONS=--openssl-legacy-provider yarn --cwd examples/webpack/webpack4 build
   - yarn --cwd examples/webpack/webpack5 && yarn --cwd examples/webpack/webpack5 build
 
 

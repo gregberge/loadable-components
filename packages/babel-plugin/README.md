@@ -4,7 +4,9 @@ This plugin is required only if you use Server Side Rendering in your applicatio
 
 ## Install
 
-```
+Compatible with Babel 7 and Babel 8.
+
+```sh
 npm install --save-dev @loadable/babel-plugin
 ```
 

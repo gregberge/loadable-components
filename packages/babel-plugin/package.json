@@ -25,9 +25,9 @@
     "prepublishOnly": "yarn run build"
   },
   "dependencies": {
-    "@babel/plugin-syntax-dynamic-import": "^7.7.4"
+    "@babel/helper-plugin-utils": "^7.0.0"
   },
   "peerDependencies": {
-    "@babel/core": "^7.0.0-0"
+    "@babel/core": "^7.0.0-0 || ^8.0.0"
   }
 }
