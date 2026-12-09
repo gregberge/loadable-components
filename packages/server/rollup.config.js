@@ -1,17 +1,8 @@
 /* eslint-disable import/no-extraneous-dependencies */
-import nodeResolve from 'rollup-plugin-node-resolve'
 import babel from 'rollup-plugin-babel'
-import replace from 'rollup-plugin-replace'
-import commonjs from 'rollup-plugin-commonjs'
-import { terser } from 'rollup-plugin-terser'
 import pkg from './package.json'
 
 const input = 'src/index.js'
-const name = 'loadable'
-const globals = {
-  react: 'React',
-  'hoist-non-react-statics': 'hoistNonReactStatics',
-}
 
 const external = id => !id.startsWith('.') && !id.startsWith('/')
 

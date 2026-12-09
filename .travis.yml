@@ -17,7 +17,7 @@ git:
 
 branches:
   only:
-  - master
+  - main
   - stable
 
 script:

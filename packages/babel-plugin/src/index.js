@@ -138,8 +138,8 @@ const loadablePlugin = declare((api, {
               const { parent } = path
               const { imported, local } = path.node
               if (!lazyImportSpecifier) {
-                lazyImportSpecifier = parent.source.value == '@loadable/component' &&
-                  imported && imported.name == 'lazy' && local && local.name
+                lazyImportSpecifier = parent.source.value === '@loadable/component' &&
+                  imported && imported.name === 'lazy' && local && local.name
               }
               if (local && imported && signatures.find(signature => imported.name === signature.name && parent.source.value === signature.from)) {
                 loadableSpecifiers.push(local.name)
