@@ -1,5 +1,4 @@
-import { declare } from "@babel/helper-plugin-utils";
-import syntaxDynamicImport from '@babel/plugin-syntax-dynamic-import'
+import { declare } from '@babel/helper-plugin-utils'
 import chunkNameProperty from './properties/chunkName'
 import isReadyProperty from './properties/isReady'
 import importAsyncProperty from './properties/importAsync'
@@ -33,6 +32,11 @@ const loadablePlugin = declare((api, {
       Import(importPath) {
         imports.push(importPath.parentPath)
       },
+      ...(t.VISITOR_KEYS.ImportExpression && {
+        ImportExpression(importPath) {
+          imports.push(importPath)
+        },
+      }),
     })
     return imports
   }
@@ -118,7 +122,12 @@ const loadablePlugin = declare((api, {
 
 
   return {
-    inherits: syntaxDynamicImport,
+    manipulateOptions(_, parserOpts) {
+      // Older Babel 7 parsers require dynamic import syntax to be enabled.
+      if (api.version.startsWith('7.')) {
+        parserOpts.plugins.push('dynamicImport')
+      }
+    },
     visitor: {
       Program: {
         enter(programPath) {
@@ -138,8 +147,8 @@ const loadablePlugin = declare((api, {
               const { parent } = path
               const { imported, local } = path.node
               if (!lazyImportSpecifier) {
-                lazyImportSpecifier = parent.source.value == '@loadable/component' &&
-                  imported && imported.name == 'lazy' && local && local.name
+                lazyImportSpecifier = parent.source.value === '@loadable/component' &&
+                  imported && imported.name === 'lazy' && local && local.name
               }
               if (local && imported && signatures.find(signature => imported.name === signature.name && parent.source.value === signature.from)) {
                 loadableSpecifiers.push(local.name)

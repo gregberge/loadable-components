@@ -12,6 +12,8 @@ All work on Loadable Components happens directly on [GitHub](/). Both core team 
 
 ### Workflow and Pull Requests
 
+Use Node.js 22 LTS (22.18 or newer) for local development.
+
 _Before_ submitting a pull request, please make sure the following is done…
 
 1.  Fork the repo and create your branch from `master`. A guide on how to fork a repository: https://help.github.com/articles/fork-a-repo/

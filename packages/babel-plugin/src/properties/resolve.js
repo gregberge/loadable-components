@@ -18,7 +18,7 @@ export default function resolveProperty({ types: t, template }) {
       )
     }
     if (importArg.isBinaryExpression()) {
-      return t.BinaryExpression(
+      return t.binaryExpression(
         importArg.node.operator,
         importArg.node.left,
         importArg.node.right,

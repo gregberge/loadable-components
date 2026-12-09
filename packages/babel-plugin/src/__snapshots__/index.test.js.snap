@@ -1,5 +1,93 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`Babel 8 should preserve import options and webpack comments for SSR 1`] = `
+"loadable({
+  resolved: {},
+  chunkName() {
+    return \\"ModA\\";
+  },
+  isReady(props) {
+    const key = this.resolve(props);
+    if (this.resolved[key] !== true) {
+      return false;
+    }
+    if (typeof __webpack_modules__ !== 'undefined') {
+      return !!__webpack_modules__[key];
+    }
+    return false;
+  },
+  importAsync: () => import(/* webpackPrefetch: true, webpackChunkName: \\"ModA\\" */'./ModA.json', {
+    with: {
+      type: 'json'
+    }
+  }),
+  requireAsync(props) {
+    const key = this.resolve(props);
+    this.resolved[key] = false;
+    return this.importAsync(props).then(resolved => {
+      this.resolved[key] = true;
+      return resolved;
+    });
+  },
+  requireSync(props) {
+    const id = this.resolve(props);
+    if (typeof __webpack_require__ !== 'undefined') {
+      return __webpack_require__(id);
+    }
+    return eval('module.require')(id);
+  },
+  resolve() {
+    if (require.resolveWeak) {
+      return require.resolveWeak(\\"./ModA.json\\");
+    }
+    return eval('require.resolve')(\\"./ModA.json\\");
+  }
+});"
+`;
+
+exports[`Babel 8 should transform tagged loaders while preserving unrelated comments 1`] = `
+"const load =
+/* keep me */
+{
+  resolved: {},
+  chunkName() {
+    return \\"ModA\\";
+  },
+  isReady(props) {
+    const key = this.resolve(props);
+    if (this.resolved[key] !== true) {
+      return false;
+    }
+    if (typeof __webpack_modules__ !== 'undefined') {
+      return !!__webpack_modules__[key];
+    }
+    return false;
+  },
+  importAsync: () => import(/* webpackChunkName: \\"ModA\\" */'./ModA'),
+  requireAsync(props) {
+    const key = this.resolve(props);
+    this.resolved[key] = false;
+    return this.importAsync(props).then(resolved => {
+      this.resolved[key] = true;
+      return resolved;
+    });
+  },
+  requireSync(props) {
+    const id = this.resolve(props);
+    if (typeof __webpack_require__ !== 'undefined') {
+      return __webpack_require__(id);
+    }
+    return eval('module.require')(id);
+  },
+  resolve() {
+    if (require.resolveWeak) {
+      return require.resolveWeak(\\"./ModA\\");
+    }
+    return eval('require.resolve')(\\"./ModA\\");
+  }
+};"
+`;
+
 exports[`plugin Magic comment should remove only needed comments 1`] = `
 "const load =
 /* IMPORTANT! */

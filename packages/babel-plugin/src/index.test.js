@@ -1,9 +1,10 @@
 /* eslint-disable import/no-extraneous-dependencies */
-import { transform } from '@babel/core'
+import { createRequire } from 'module'
+import { transformSync } from '@babel/core'
 import plugin from '.'
 
-const testPlugin = (code, options) => {
-  const result = transform(code, {
+const testPlugin = (code, options, transformFunc = transformSync) => {
+  const result = transformFunc(code, {
     plugins: [[plugin, options]],
     configFile: false,
   })
@@ -292,5 +293,33 @@ describe('plugin', () => {
 
       expect(result).toMatchSnapshot()
     })
+  })
+})
+
+describe('Babel 8', () => {
+  // Jest 24 cannot load ESM, so let Node load Babel 8 directly.
+  const { transformSync: transformSyncV8 } = createRequire(__filename)(
+    '@babel/core-v8',
+  )
+  const testBabel8Plugin = code => testPlugin(code, undefined, transformSyncV8)
+
+  it('should preserve import options and webpack comments for SSR', () => {
+    const result = testBabel8Plugin(`
+      loadable(() => import(
+        /* webpackPrefetch: true, webpackChunkName: "ModA" */
+        './ModA.json',
+        { with: { type: 'json' } }
+      ))
+    `)
+
+    expect(result).toMatchSnapshot()
+  })
+
+  it('should transform tagged loaders while preserving unrelated comments', () => {
+    const result = testBabel8Plugin(`
+      const load = /* #__LOADABLE__ */ /* keep me */ () => import('./ModA')
+    `)
+
+    expect(result).toMatchSnapshot()
   })
 })
