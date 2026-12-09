@@ -1,9 +1,11 @@
 // Use __non_webpack_require__ to prevent Webpack from compiling it
 // when the server-side code is compiled with Webpack
-// eslint-disable-next-line camelcase, no-undef, global-require, import/no-dynamic-require, no-eval
 const getRequire = () =>
+  // eslint-disable-next-line camelcase
   typeof __non_webpack_require__ !== 'undefined'
+    // eslint-disable-next-line camelcase, no-undef
     ? __non_webpack_require__
+    // eslint-disable-next-line no-eval
     : eval('require')
 
 export const clearModuleCache = moduleName => {

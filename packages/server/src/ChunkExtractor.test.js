@@ -928,5 +928,16 @@ describe('ChunkExtrator', () => {
       const x = extractor.requireEntrypoint()
       expect(x.hello).toBe('hello')
     })
+
+    it('should load the specified entrypoint instead of the first one', () => {
+      const testExtractor = new ChunkExtractor({
+        stats,
+        outputPath: targetPath,
+        entrypoints: ['letters-C', 'main'],
+      })
+
+      const x = testExtractor.requireEntrypoint('main')
+      expect(x.hello).toBe('hello')
+    })
   })
 })

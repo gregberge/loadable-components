@@ -383,7 +383,7 @@ class ChunkExtractor {
   // Utilities
 
   requireEntrypoint(entrypoint) {
-    const entrypointPath = this.getEntrypointPath(this.entrypoint)
+    const entrypointPath = this.getEntrypointPath(entrypoint)
 
     this.getAllScriptAssetsPaths()
       .forEach((assetPath) => {
